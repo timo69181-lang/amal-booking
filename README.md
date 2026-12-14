@@ -11,26 +11,27 @@ The local database is created as `amal_bookings.sqlite3` beside `server.py`.
 It is intentionally excluded from Git so private booking, admin, and settings
 data are not published.
 
-## Deploy with persistent data
+## Deploy on Railway with persistent data
 
-GitHub stores the source code; it does not run this Python backend or provide a
-persistent SQLite database. Deploy the app to a Python host that provides a
-persistent disk/volume, and mount that disk for the lifetime of the app.
+GitHub stores the source code; it does not run the Python backend. Railway can
+build this app from the included `Dockerfile`.
 
-Configure these environment variables in the hosting service:
+1. In Railway, create a project and deploy from the public GitHub repository
+   `timo69181-lang/amal-booking`.
+2. Attach a persistent volume to the app service, mounted at `/data`.
+3. Add `ADMIN_PASSWORD` as a private service variable. Use a unique password
+   with at least 12 characters; do not commit it to Git.
+4. Deploy the service, then use Railway's **Generate Domain** option to get its
+   public website URL.
 
-| Variable | Value |
-| --- | --- |
-| `HOST` | `0.0.0.0` |
-| `PORT` | The port supplied by the host |
-| `DATABASE_PATH` | An absolute path on the persistent disk, e.g. `/var/data/amal_bookings.sqlite3` |
-| `COOKIE_SECURE` | `true` when the app is served over HTTPS |
-| `ADMIN_PASSWORD` | A private password of at least 12 characters for the initial admin account |
+The Dockerfile configures the app to listen on all interfaces, use HTTPS
+cookies, and save SQLite data at `/data/amal_bookings.sqlite3`. Railway supplies
+the `PORT` value. The app creates the database and initial admin account on
+first startup. Keep SQLite to one service replica and back up the volume.
 
-The server creates the database and initial admin account on first startup.
-The admin password is read only from the hosting environment and must not be
-committed to Git. Keep the service to one running instance when using SQLite,
-and make regular backups of the persistent disk.
+Railway's Free plan currently includes a 0.5 GB volume and $5/month in usage
+credits; free services may sleep when idle. Check Railway's pricing before
+deploying in case usage goes beyond included credits.
 
-After deployment, the booking page and API must be served from the same origin.
-The current local SQLite file is not migrated to a host automatically.
+The local `amal_bookings.sqlite3` file is intentionally excluded from Git, so
+the hosted database starts fresh and does not contain local bookings/settings.
