@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#116b3a">
+<title>حاجز الكورة - نادي الأمل</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f2f7f3;color:#183126}header{background:#116b3a;color:white;padding:22px;border-radius:0 0 22px 22px}main{max-width:720px;margin:auto;padding:14px}.card{background:white;padding:16px;margin:12px 0;border:1px solid #dce8df;border-radius:15px}h1{margin:0 0 6px;font-size:23px}h2{font-size:18px;margin:0 0 12px}.tabs,.row{display:flex;gap:8px}.tabs button,.row button{flex:1}button{padding:12px;border:0;border-radius:10px;background:#e6f2e9;color:#116b3a;font-weight:bold;cursor:pointer;transition:background-color .2s,transform .2s,box-shadow .2s}button:hover:not(:disabled){filter:brightness(.97);transform:translateY(-1px)}button:disabled{opacity:.6;cursor:wait}button.primary{background:#116b3a;color:white;width:100%;margin-top:14px}.active{background:#116b3a;color:white}label{display:block;margin:12px 0 5px;font-weight:bold;font-size:14px}input,select{width:100%;padding:12px;border:1px solid #cbd9cf;border-radius:9px;font-size:16px}.pitches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pitch{padding:12px 5px;border:1px solid #dce8df;border-radius:10px;text-align:center;background:#fff}.pitch.selected{border:2px solid #116b3a;background:#eaf6ed}.muted{font-size:12px;color:#66776c;line-height:1.7}.hidden{display:none!important}.status{min-height:1.5em;margin-top:8px;font-size:13px;color:#116b3a}.status.error{color:#a32222}.table-wrap{overflow-x:auto}.booking-table{width:100%;border-collapse:collapse;font-size:14px}.booking-table th,.booking-table td{text-align:right;padding:10px 8px;border-bottom:1px solid #e4ece6;white-space:nowrap}.booking-table th{color:#52665a;background:#f6faf7}.empty-state{text-align:center;padding:18px;color:#66776c}.booking-actions{display:flex;gap:6px}.booking-actions button{padding:8px}.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:#116b3a;font-size:12px}.dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.metric{background:#fff;border:1px solid #dce8df;border-radius:12px;padding:14px}.metric span{display:block;color:#66776c;font-size:12px}.metric strong{display:block;margin-top:6px;color:#116b3a;font-size:24px}.local-scope{padding:10px 12px;border-radius:9px;background:#edf5ef;margin:10px 0}section.section-enter{animation:sectionEnter .28s ease both}.booking-table tr{animation:rowEnter .22s ease both}footer{text-align:center;font-size:11px;color:#66776c;padding:16px}@keyframes sectionEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes rowEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:480px){main{padding:10px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}.booking-table{font-size:12px}.booking-table th,.booking-table td{padding:8px 5px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><h1>⚽ حاجز الكورة</h1><div>برنامج نادي الأمل للتنمية الشبابية</div></header>
+<main>
+<div class="tabs"><button id="ct" class="active" type="button">حجز ملعب</button><button id="at" type="button">الإدارة</button></div>
+<section id="c">
+<div class="card"><h2>اختار الملعب</h2><div class="pitches" id="pitches"></div>
+<form id="bookingForm">
+<label for="date">تاريخ الحجز</label><input type="date" id="date" required>
+<label for="time">موعد الحجز</label><select id="time" required><option>16:00</option><option>17:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select>
+<label for="name">اسمك</label><input id="name" placeholder="اكتب اسمك" autocomplete="name" maxlength="80" required>
+<label for="phone">رقم الموبايل</label><input id="phone" type="tel" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" pattern="01[0-9]{9}" title="أدخل رقم موبايل مصري من 11 رقمًا يبدأ بـ 01" required>
+<button id="submitBooking" class="primary" type="submit">إرسال طلب الحجز</button><div id="bookingStatus" class="status" role="status" aria-live="polite"></div></form></div>
+<div class="card"><h2>حجوزاتي</h2><div class="muted">تُحفظ الحجوزات على هذا الجهاز.</div><div id="mine"></div></div>
+</section>
+<section id="a" class="hidden">
+<div class="card hidden" id="login">
+<div id="setupPanel" class="hidden"><h2>إعداد حساب الإدارة</h2><div class="muted">أدخل كلمة المرور التي تريد استخدامها. تُحفظ كقيمة مشفّرة في قاعدة البيانات، ولا تُكتب في ملف الموقع.</div><form id="setupForm"><label for="setupUsername">اسم المستخدم</label><input id="setupUsername" value="admin" autocomplete="username" required><label for="setupPassword">كلمة المرور</label><input id="setupPassword" type="password" autocomplete="new-password" minlength="8" required><button class="primary" type="submit">إنشاء الحساب</button></form></div>
+<div id="loginPanel"><h2>دخول الإدارة</h2><form id="adminLoginForm"><label for="adminUsername">اسم المستخدم</label><input id="adminUsername" value="admin" autocomplete="username" required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="primary" type="submit">دخول</button></form></div>
+<div id="loginStatus" class="status" role="status" aria-live="polite">يلزم تسجيل الدخول</div></div>
+<div id="panel" class="hidden">
+<div class="local-scope muted">البيانات محفوظة على هذا الجهاز.</div>
+<div class="dashboard-grid" aria-label="ملخص الحجوزات"><div class="metric"><span>كل الحجوزات</span><strong id="countAll">0</strong></div><div class="metric"><span>قيد المراجعة</span><strong id="countPending">0</strong></div><div class="metric"><span>مؤكدة</span><strong id="countConfirmed">0</strong></div><div class="metric"><span>مرفوضة</span><strong id="countRejected">0</strong></div></div>
+<div class="card"><h2>الحجوزات</h2><label for="bookingFilter">تصفية حسب الحالة</label><select id="bookingFilter"><option value="all">كل الحجوزات</option><option value="قيد المراجعة">قيد المراجعة</option><option value="مؤكد">مؤكدة</option><option value="مرفوض">مرفوضة</option></select><div id="all"></div><div id="adminStatus" class="status" role="status" aria-live="polite"></div></div>
+<div class="card"><h2>إعدادات الملاعب</h2><div class="muted">الأسعار بالجنيه لكل ساعة.</div><div id="priceFields"></div><label for="insta">بيانات InstaPay للنادي</label><input id="insta" placeholder="رقم InstaPay"><button id="saveSettings" class="primary" type="button">حفظ الإعدادات</button></div>
+<div class="card"><h2>تنبيهات الإدارة</h2><div class="muted">فعّل التنبيهات من هذا الجهاز. عند وصول حجز جديد والموقع مفتوح سيظهر تنبيه ويصدر صوت.</div><div class="row"><button id="enableAlerts" type="button">تفعيل الصوت والإشعارات</button><span id="alertState" class="muted">التنبيهات غير مفعلة</span></div></div>
+<button id="logout" type="button">تسجيل خروج الإدارة</button>
+</div>
+</section>
+</main>
+<footer>نادي الأمل للتنمية الشبابية</footer>
+<script>
+const pitches=['الملعب الأول','الملعب الثاني','الملعب الثالث'];
+const bookingTimes=['16:00','17:00','18:00','19:00','20:00','21:00','22:00'];
+const $=id=>document.getElementById(id);
+let chosen=pitches[0], prices=[0,0,0], insta='', userId='', adminAuthenticated=false, setupRequired=false;
+let latestBookings=[], knownBookingIds=new Set(), alertsInitialized=false, audioContext=null, pollTimer=null;
+
+function localDate(value=new Date()){
+  return [value.getFullYear(),String(value.getMonth()+1).padStart(2,'0'),String(value.getDate()).padStart(2,'0')].join('-');
+}
+function setStatus(id,message,error=false){
+  const element=$(id);element.textContent=message;element.classList.toggle('error',error);
+}
+function safe(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function getUserId(){
+  const key='amal-local-user-id';
+  let id=localStorage.getItem(key);
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():`user-${Date.now()}-${Math.random()}`;localStorage.setItem(key,id);}
+  return id;
+}
+async function api(path,method='GET',data=null){
+  const options={method,credentials:'same-origin',headers:{}};
+  if(data!==null){options.headers['Content-Type']='application/json';options.body=JSON.stringify(data);}
+  const response=await fetch(path,options);
+  let result={};
+  try{result=await response.json();}catch(e){if(response.ok)throw new Error('استجابة غير صالحة من الخادم.');}
+  if(!response.ok)throw new Error(result.error||`تعذر إكمال الطلب (${response.status}).`);
+  return result;
+}
+function setInitialDate(){
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  $('date').min=localDate();$('date').value=localDate(tomorrow);
+}
+function drawP(){
+  $('pitches').innerHTML=pitches.map((pitch,index)=>`<button type="button" class="pitch ${pitch===chosen?'selected':''}" aria-pressed="${pitch===chosen}" data-pitch-index="${index}"><b>⚽ ${pitch}</b><div class="muted">${prices[index]?prices[index]+' جنيه/ساعة':'السعر يحدد عند التأكيد'}</div></button>`).join('');
+}
+function tab(name){
+  $('c').classList.toggle('hidden',name!=='c');$('a').classList.toggle('hidden',name!=='a');
+  $('ct').classList.toggle('active',name==='c');$('at').classList.toggle('active',name==='a');
+  const section=$(name==='c'?'c':'a');section.classList.remove('section-enter');void section.offsetWidth;section.classList.add('section-enter');
+  if(name==='c')loadMyBookings().catch(error=>setStatus('bookingStatus',error.message,true));
+  if(name==='a')loadAdminState().catch(error=>setStatus('loginStatus',error.message,true));
+}
+function renderTable(items,isAdmin){
+  if(!items.length)return '<div class="empty-state">لا توجد طلبات حجز حتى الآن</div>';
+  return `<div class="table-wrap"><table class="booking-table"><thead><tr><th>الملعب</th><th>التاريخ</th><th>الوقت</th>${isAdmin?'<th>الاسم ورقم الموبايل</th>':''}<th>الحالة</th>${isAdmin?'<th>الإجراء</th>':''}</tr></thead><tbody>${items.map(item=>`<tr><td>${safe(item.pitch)}</td><td>${safe(item.date)}</td><td>${safe(item.time)}</td>${isAdmin?`<td>${safe(item.name)}<br><span class="muted">${safe(item.phone)}</span></td>`:''}<td><span class="status-pill">${safe(item.status)}</span></td>${isAdmin?`<td><div class="booking-actions"><button type="button" data-booking-id="${safe(item.id)}" data-status="مؤكد">تأكيد</button><button type="button" data-booking-id="${safe(item.id)}" data-status="مرفوض">رفض</button></div></td>`:''}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderMine(items){
+  $('mine').innerHTML=renderTable(items.filter(item=>item.uid===userId),false);
+}
+function renderDashboard(items){
+  latestBookings=items;
+  $('countAll').textContent=items.length;
+  $('countPending').textContent=items.filter(item=>item.status==='قيد المراجعة').length;
+  $('countConfirmed').textContent=items.filter(item=>item.status==='مؤكد').length;
+  $('countRejected').textContent=items.filter(item=>item.status==='مرفوض').length;
+  const filter=$('bookingFilter').value;
+  $('all').innerHTML=renderTable(filter==='all'?items:items.filter(item=>item.status===filter),true);
+}
+function renderPriceFields(){
+  $('priceFields').innerHTML=pitches.map((pitch,index)=>`<label for="price${index}">${pitch} — جنيه/ساعة</label><input type="number" min="0" id="price${index}" value="${prices[index]}">`).join('');
+}
+async function loadMyBookings(){
+  if(!userId)return;
+  const result=await api(`/api/bookings?uid=${encodeURIComponent(userId)}`);
+  renderMine(result.bookings);
+}
+async function loadDashboard(notify=false){
+  if(!adminAuthenticated)return;
+  const result=await api('/api/bookings');
+  if(notify){
+    if(alertsInitialized)result.bookings.forEach(item=>{if(!knownBookingIds.has(item.id))notifyNewBooking(item);});
+    alertsInitialized=true;knownBookingIds=new Set(result.bookings.map(item=>item.id));
+  }
+  renderDashboard(result.bookings);
+}
+async function loadSettings(){
+  const result=await api('/api/settings');
+  prices=result.prices;insta=result.insta;drawP();
+  if(adminAuthenticated){renderPriceFields();$('insta').value=insta;}
+}
+async function loadAdminState(){
+  const result=await api('/api/session');
+  adminAuthenticated=result.authenticated;
+  setupRequired=!result.adminConfigured;
+  $('login').classList.toggle('hidden',adminAuthenticated);
+  $('panel').classList.toggle('hidden',!adminAuthenticated);
+  $('setupPanel').classList.toggle('hidden',!setupRequired);
+  $('loginPanel').classList.toggle('hidden',setupRequired);
+  if(adminAuthenticated){
+    setStatus('loginStatus','');await loadSettings();await loadDashboard();
+    startAdminPolling();
+  }else{
+    stopAdminPolling();setStatus('loginStatus',setupRequired?'أنشئ حساب الإدارة للبدء.':'يلزم تسجيل الدخول');
+  }
+}
+function startAdminPolling(){
+  stopAdminPolling();alertsInitialized=false;knownBookingIds=new Set();
+  loadDashboard(true).catch(error=>setStatus('adminStatus',error.message,true));
+  pollTimer=setInterval(()=>{
+    if(adminAuthenticated&&!$('a').classList.contains('hidden')){
+      loadDashboard(true).catch(error=>setStatus('adminStatus',error.message,true));
+    }
+    if(!$('c').classList.contains('hidden')){
+      loadMyBookings().catch(error=>setStatus('bookingStatus',error.message,true));
+    }
+  },4000);
+}
+function stopAdminPolling(){
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+}
+function createAdmin(event){
+  event.preventDefault();
+  const username=$('setupUsername').value.trim(),password=$('setupPassword').value;
+  api('/api/admin/setup','POST',{username,password}).then(async()=>{
+    $('setupPassword').value='';setStatus('loginStatus','');await loadAdminState();
+  }).catch(error=>setStatus('loginStatus',error.message,true));
+}
+function adminLogin(event){
+  event.preventDefault();
+  const username=$('adminUsername').value.trim(),password=$('adminPassword').value;
+  api('/api/admin/login','POST',{username,password}).then(async()=>{
+    $('adminPassword').value='';setStatus('loginStatus','');await loadAdminState();
+  }).catch(error=>{ $('adminPassword').value='';setStatus('loginStatus',error.message,true);});
+}
+async function logout(){
+  try{await api('/api/admin/logout','POST',{});adminAuthenticated=false;stopAdminPolling();await loadAdminState();}
+  catch(error){setStatus('adminStatus',error.message,true);}
+}
+async function book(event){
+  event.preventDefault();
+  const form=$('bookingForm');
+  if(!form.reportValidity())return;
+  const bookingDate=$('date').value,phone=$('phone').value.replace(/\s+/g,'');
+  if(bookingDate<localDate()){$('date').setCustomValidity('اختر اليوم أو تاريخًا لاحقًا');$('date').reportValidity();$('date').setCustomValidity('');return;}
+  if(!/^01\d{9}$/.test(phone)){$('phone').setCustomValidity('أدخل رقم موبايل مصري صحيحًا من 11 رقمًا');$('phone').reportValidity();$('phone').setCustomValidity('');return;}
+  const button=$('submitBooking');button.disabled=true;setStatus('bookingStatus','');
+  try{
+    await api('/api/bookings','POST',{uid:userId,pitch:chosen,date:bookingDate,time:$('time').value,name:$('name').value.trim(),phone});
+    form.reset();setInitialDate();drawP();await loadMyBookings();
+    if(adminAuthenticated)await loadDashboard();
+    setStatus('bookingStatus','تم حفظ طلب الحجز على هذا الجهاز.');
+  }catch(error){setStatus('bookingStatus',error.message,true);}
+  finally{button.disabled=false;}
+}
+async function updateBooking(id,status){
+  try{
+    await api(`/api/bookings/${encodeURIComponent(id)}`,'PATCH',{status});
+    await Promise.all([loadDashboard(),loadMyBookings()]);
+    setStatus('adminStatus','تم حفظ تحديث الحجز.');
+  }catch(error){setStatus('adminStatus',error.message,true);}
+}
+async function saveSettings(){
+  const nextPrices=pitches.map((_,index)=>Number($(`price${index}`).value));
+  if(nextPrices.some(value=>!Number.isFinite(value)||value<0)){setStatus('adminStatus','أدخل أسعارًا صحيحة غير سالبة.',true);return;}
+  try{
+    await api('/api/settings','PUT',{prices:nextPrices,insta:$('insta').value.trim()});
+    prices=nextPrices;insta=$('insta').value.trim();drawP();setStatus('adminStatus','تم حفظ الإعدادات.');
+  }catch(error){setStatus('adminStatus',error.message,true);}
+}
+function playAlertSound(){
+  const AudioContextType=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextType)return;
+  if(!audioContext)audioContext=new AudioContextType();
+  const now=audioContext.currentTime;
+  [0,0.22,0.44].forEach((delay,index)=>{
+    const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+    oscillator.type='sine';oscillator.frequency.value=index===1?1046:880;
+    gain.gain.setValueAtTime(0.0001,now+delay);gain.gain.exponentialRampToValueAtTime(0.18,now+delay+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.18);
+    oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(now+delay);oscillator.stop(now+delay+0.2);
+  });
+}
+async function enableAdminAlerts(){
+  try{
+    if('Notification' in window)await Notification.requestPermission();
+    playAlertSound();$('alertState').textContent='تم تفعيل التنبيهات';
+  }catch(error){setStatus('adminStatus','تعذر تفعيل التنبيهات: '+error.message,true);}
+}
+function notifyNewBooking(item){
+  try{
+    playAlertSound();
+    if('Notification' in window&&Notification.permission==='granted'){
+      new Notification('حجز جديد - نادي الأمل',{body:`${item.name} — ${item.pitch} — ${item.date} ${item.time}`});
+    }
+  }catch(error){setStatus('adminStatus','وصل حجز جديد، لكن تعذر عرض التنبيه: '+error.message,true);}
+}
+
+$('ct').addEventListener('click',()=>tab('c'));
+$('at').addEventListener('click',()=>tab('a'));
+$('pitches').addEventListener('click',event=>{
+  const button=event.target.closest('[data-pitch-index]');
+  if(button){chosen=pitches[Number(button.dataset.pitchIndex)];drawP();}
+});
+$('bookingForm').addEventListener('submit',book);
+$('setupForm').addEventListener('submit',createAdmin);
+$('adminLoginForm').addEventListener('submit',adminLogin);
+$('all').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-booking-id][data-status]');
+  if(button)updateBooking(button.dataset.bookingId,button.dataset.status);
+});
+$('bookingFilter').addEventListener('change',()=>renderDashboard(latestBookings));
+$('saveSettings').addEventListener('click',saveSettings);
+$('enableAlerts').addEventListener('click',enableAdminAlerts);
+$('logout').addEventListener('click',logout);
+
+async function init(){
+  try{
+    userId=getUserId();setInitialDate();drawP();
+    await loadSettings();await loadMyBookings();await loadAdminState();
+  }catch(error){
+    setStatus('bookingStatus','ابدأ التشغيل من run-local.bat ثم افتح http://127.0.0.1:8765/.',true);
+    setStatus('loginStatus',error.message,true);
+  }
+}
+init();
+</script>
+</body>
+</html>
